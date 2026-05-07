@@ -1,0 +1,80 @@
+
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+
+2)
+df = pd.read_csv("academicperformance.csv") 
+
+
+3)
+df.columns = df.columns.str.strip().str.lower().str.replace(" ", "_")
+
+print(df.columns)
+
+
+4)
+print("Missing values:\n", df.isnull().sum())
+
+
+5)
+df['math_score'].fillna(df['math_score'].mean(), inplace=True)
+df['reading_score'].fillna(df['reading_score'].mean(), inplace=True)
+df['writing_score'].fillna(df['writing_score'].mean(), inplace=True)
+
+or
+
+df['math_score'] = df['math_score'].fillna(df['math_score'].mean())
+
+df['reading_score'] = df['reading_score'].fillna(df['reading_score'].mean())
+
+df['writing_score'] = df['writing_score'].fillna(df['writing_score'].mean())
+
+
+6)
+df['gender'] = df['gender'].replace('X', df['gender'].mode()[0])
+
+
+7)
+plt.figure(figsize=(6,4))
+sns.boxplot(data=df[['math_score','reading_score','writing_score']])
+plt.title("Outlier Detection")
+plt.show()
+
+
+8)
+def cap_outliers(column):
+    Q1 = column.quantile(0.25)
+    Q3 = column.quantile(0.75)
+    IQR = Q3 - Q1
+    
+    lower = Q1 - 1.5 * IQR
+    upper = Q3 + 1.5 * IQR
+    
+    return np.clip(column, lower, upper)
+    
+    
+9)
+df['math_score'] = cap_outliers(df['math_score'])
+df['reading_score'] = cap_outliers(df['reading_score'])
+df['writing_score'] = cap_outliers(df['writing_score'])
+
+
+10)
+df['math_score_log'] = np.log(df['math_score'])
+
+
+11)
+plt.figure(figsize=(10,4))
+
+plt.subplot(1,2,1)
+sns.histplot(df['math_score'], kde=True)
+plt.title("Before Transformation")
+
+plt.subplot(1,2,2)
+sns.histplot(df['math_score_log'], kde=True)
+plt.title("After Log Transformation")
+
+plt.show()

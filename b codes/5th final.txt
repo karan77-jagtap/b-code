@@ -1,0 +1,62 @@
+
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import confusion_matrix, accuracy_score, precision_score, recall_score
+
+
+df = pd.read_csv("social.csv")
+df.head()
+
+
+df = pd.get_dummies(df, drop_first=True) #Convert categorical variables into dummy variables
+
+
+X = df.iloc[:, :-1] #Split features and target variable
+y = df.iloc[:, -1]
+
+
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42)# Train-test split
+
+
+scaler = StandardScaler()#Feature scaling
+X_train = scaler.fit_transform(X_train)
+X_test = scaler.transform(X_test)
+
+
+model = LogisticRegression()# create model
+
+
+model.fit(X_train, y_train)#train model
+
+
+y_pred = model.predict(X_test) #make predictions
+print(y_pred)
+
+
+cm = confusion_matrix(y_test, y_pred) #confusion matrix
+print("Confusion Matrix:\n", cm)
+
+
+TN, FP, FN, TP = cm.ravel() #Extract TN, FP, FN, TP
+print("TP:", TP)
+print("FP:", FP)
+print("TN:", TN)
+print("FN:", FN)
+
+
+accuracy = accuracy_score(y_test, y_pred) #accuracy
+print("Accuracy:", accuracy)
+
+
+error_rate = 1 - accuracy # error rate
+print("Error Rate:", error_rate)
+
+
+precision = precision_score(y_test, y_pred)
+print("Precision:", precision)
+
+
+recall = recall_score(y_test, y_pred)
+print("Recall:", recall)
